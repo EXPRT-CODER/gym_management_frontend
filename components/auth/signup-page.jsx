@@ -55,7 +55,7 @@ export function SignupPage() {
 	return <div>
       {	/* Mobile logo */}
       <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
-        <div className="flex items-center justify-center size-12 rounded-xl bg-gradient-to-br from-lime-400 to-lime-500 shadow-lg shadow-lime-500/25">
+        <div className="flex items-center justify-center size-12 rounded-xl bg-linear-to-br  from-lime-400 to-lime-500 shadow-lg shadow-lime-500/25">
           <Dumbbell className="size-6 text-black" strokeWidth={2.5} />
         </div>
         <div>
@@ -97,7 +97,7 @@ export function SignupPage() {
           <label className="block text-sm font-medium text-zinc-300 mb-2">
             Phone Number
           </label>
-          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="9876543210" required className={cn("w-full h-12 px-4 rounded-xl bg-zinc-900 border border-zinc-800", "text-white placeholder:text-zinc-500", "focus:outline-none focus:border-lime-500/50 focus:ring-2 focus:ring-lime-500/20", "transition-all")} />
+          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="1111111111" required className={cn("w-full h-12 px-4 rounded-xl bg-zinc-900 border border-zinc-800", "text-white placeholder:text-zinc-500", "focus:outline-none focus:border-lime-500/50 focus:ring-2 focus:ring-lime-500/20", "transition-all")} />
         </div>
 
         <div>
@@ -117,7 +117,7 @@ export function SignupPage() {
 
         <div className="space-y-3 pt-2">
           <div className="flex items-start gap-3">
-            <div className="size-5 rounded-md bg-zinc-900 border border-zinc-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <div className="size-5 rounded-md bg-zinc-900 border border-zinc-700 flex items-center justify-center shrink-0 mt-0.5">
               <Check className="size-3 text-lime-400" />
             </div>
             <p className="text-sm text-zinc-400">
@@ -129,7 +129,7 @@ export function SignupPage() {
           </div>
         </div>
 
-        <Button type="submit" disabled={isLoading} className={cn("w-full h-12 rounded-xl font-semibold text-base", "bg-gradient-to-r from-lime-400 to-lime-500 text-black", "hover:from-lime-300 hover:to-lime-400", "shadow-lg shadow-lime-500/25 hover:shadow-lime-500/40", "transition-all duration-200")}>
+        <Button type="submit" disabled={isLoading} className={cn("w-full h-12 rounded-xl font-semibold text-base", "bg-linear-to-r from-lime-400 to-lime-500 text-black", "hover:from-lime-300 hover:to-lime-400", "shadow-lg shadow-lime-500/25 hover:shadow-lime-500/40", "transition-all duration-200")}>
           {isLoading ? <span className="flex items-center gap-2">
               <svg className="animate-spin size-5" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
