@@ -8,19 +8,15 @@ export function ConfirmDeleteModal({ open, onOpenChange, onConfirm, title, descr
 	const defaultDescription = itemType === "client" ? "This action cannot be undone. This will permanently delete the client and remove all associated data from our servers." : "This action cannot be undone. This will permanently delete this photo from the system.";
 	return <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="border-0 bg-zinc-900/95 backdrop-blur-xl p-0 overflow-hidden max-w-md shadow-2xl shadow-black/50">
-        {	/* Top glow effect */}
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-red-500/50 to-transparent" />
-        
-        { /* Close button */}
+
         <button onClick={() => onOpenChange(false)} className="absolute right-4 top-4 rounded-full p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors z-10">
           <X className="size-4" />
           <span className="sr-only">Close</span>
         </button>
 
-        { /* Icon section */}
         <div className="flex justify-center pt-8 pb-2">
           <div className="relative">
-            { /* Pulsing glow effect */}
             <div className="absolute inset-0 rounded-full bg-red-500/20 blur-xl animate-pulse" />
             <div className="relative flex items-center justify-center size-16 rounded-full bg-gradient-to-br from-red-500/20 to-red-600/10 border border-red-500/30">
               <AlertTriangle className="size-8 text-red-500" strokeWidth={1.5} />
@@ -47,10 +43,7 @@ export function ConfirmDeleteModal({ open, onOpenChange, onConfirm, title, descr
           <AlertDialogCancel className={cn("flex-1 h-11 rounded-lg font-medium transition-all duration-200", "bg-zinc-800 text-white border-zinc-700", "hover:bg-zinc-700 hover:border-zinc-600", "focus-visible:ring-2 focus-visible:ring-zinc-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900")}>
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction onClick={(e) => {
- e.preventDefault();
-		onConfirm();
-	}} disabled={isLoading} className={cn("flex-1 h-11 rounded-lg font-medium transition-all duration-200", "bg-gradient-to-r from-red-600 to-red-500 text-white border-0", "hover:from-red-500 hover:to-red-400 hover:shadow-lg hover:shadow-red-500/25", "focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900", "disabled:opacity-50 disabled:cursor-not-allowed")}>
+          <AlertDialogAction onClick={() => onConfirm()} disabled={isLoading} className={cn("flex-1 h-11 rounded-lg font-medium transition-all duration-200", "bg-gradient-to-r from-red-600 to-red-500 text-white border-0", "hover:from-red-500 hover:to-red-400 hover:shadow-lg hover:shadow-red-500/25", "focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900", "disabled:opacity-50 disabled:cursor-not-allowed")}>
             {isLoading ? <span className="flex items-center gap-2">
                 <svg className="animate-spin size-4" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
@@ -64,8 +57,7 @@ export function ConfirmDeleteModal({ open, onOpenChange, onConfirm, title, descr
           </AlertDialogAction>
         </AlertDialogFooter>
 
-        {	/* Bottom decorative line */}
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-zinc-700 to-transparent" />
       </AlertDialogContent>
     </AlertDialog>;
- }
+}

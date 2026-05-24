@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ReactEasyCrop from "react-easy-crop";
 import {
 	Calendar,
+	Check,
 	Clock,
 	Image as ImageIcon,
 	Loader2,
@@ -11,7 +13,9 @@ import {
 	TrendingUp,
 	Upload,
 	Users,
-	X
+	X,
+	ZoomIn,
+	ZoomOut
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDeleteModal } from "@/components/confirm-delete-modal";
@@ -80,6 +84,13 @@ export function AdminHome() {
 		file: null,
 		preview: ""
 	});
+	const [showCropModal, setShowCropModal] = useState(false);
+	const [cropData, setCropData] = useState({
+		crop: { x: 0, y: 0 },
+		zoom: 1,
+		croppedAreaPixels: null
+	});
+	const [cropPreview, setCropPreview] = useState(null);
 	const fileInputRef = useRef(null);
 
 	const loadDashboard = async () => {
@@ -119,29 +130,126 @@ export function AdminHome() {
 			file: null,
 			preview: ""
 		});
+		setCropData({
+			crop: { x: 0, y: 0 },
+			zoom: 1,
+			croppedAreaPixels: null
+		});
+		setShowCropModal(false);
+	};
+
+	const getCroppedImage = async (sourceFile, pixels) => {
+		const canvas = document.createElement("canvas");
+		const image = new Image();
+
+		return new Promise((resolve, reject) => {
+			image.onload = () => {
+				try {
+					const ctx = canvas.getContext("2d");
+					if (!ctx) {
+						reject(new Error("Could not get canvas context"));
+						return;
+					}
+
+					const pixelRatio = window.devicePixelRatio || 1;
+					canvas.width = Math.floor(pixels.width) * pixelRatio;
+					canvas.height = Math.floor(pixels.height) * pixelRatio;
+					ctx.scale(pixelRatio, pixelRatio);
+
+					ctx.drawImage(
+						image,
+						Math.floor(pixels.x),
+						Math.floor(pixels.y),
+						Math.floor(pixels.width),
+						Math.floor(pixels.height),
+						0,
+						0,
+						Math.floor(pixels.width),
+						Math.floor(pixels.height)
+					);
+
+					canvas.toBlob((blob) => {
+						if (!blob) {
+							reject(new Error("Failed to create blob"));
+							return;
+						}
+						const file = new File([blob], sourceFile.name, {
+							type: "image/jpeg"
+						});
+						resolve(file);
+					}, "image/jpeg", 0.95);
+				} catch (error) {
+					reject(error);
+				}
+			};
+			image.onerror = () => {
+				reject(new Error("Failed to load image"));
+			};
+			image.src = URL.createObjectURL(sourceFile);
+		});
+	};
+
+	const handleCropComplete = async () => {
+		if (
+			!uploadData.file ||
+			!cropData.croppedAreaPixels
+		) {
+			return;
+		}
+
+		const croppedFile = await getCroppedImage(
+			uploadData.file,
+			cropData.croppedAreaPixels
+		);
+
+		setUploadData((prev) => ({
+			...prev,
+			file: croppedFile,
+			preview: URL.createObjectURL(croppedFile)
+		}));
+		setShowCropModal(false);
 	};
 
 	const handleDeletePhoto = async () => {
 		if (!deleteModal.photo) {
+			console.log("No photo selected for deletion");
 			return;
 		}
 
+		console.log("Photo selected for deletion:", deleteModal.photo);
 		setIsDeleting(true);
-		const result = await fetchApi(api.photoById(deleteModal.photo.id), {
-			method: "DELETE"
-		});
+		setPageError("");
 
-		if (result.success) {
-			setPhotoList((prev) =>
-				prev.filter((photo) => photo.id !== deleteModal.photo.id)
-			);
+		try {
+			const deleteUrl = api.photoById(deleteModal.photo.id);
+			console.log("Delete URL:", deleteUrl);
+			console.log("Photo ID:", deleteModal.photo.id, "Type:", typeof deleteModal.photo.id);
+
+			const result = await fetchApi(deleteUrl, {
+				method: "DELETE"
+			});
+
+			console.log("Delete API Response:", result);
+
+			if (result.success) {
+				console.log("Delete successful, removing from list");
+				setPhotoList((prev) =>
+					prev.filter((photo) => photo.id !== deleteModal.photo.id)
+				);
+				setDeleteModal({
+					open: false,
+					photo: null
+				});
+			} else {
+				console.log("Delete failed:", result.error);
+				setPageError(result.error || "Failed to delete photo");
+			}
+		} catch (error) {
+			console.error("Delete error:", error);
+			setPageError("An unexpected error occurred while deleting the photo");
 		}
 
 		setIsDeleting(false);
-		setDeleteModal({
-			open: false,
-			photo: null
-		});
 	};
 
 	const handleFileSelect = (event) => {
@@ -160,6 +268,7 @@ export function AdminHome() {
 			file,
 			preview: URL.createObjectURL(file)
 		}));
+		setShowCropModal(true);
 	};
 
 	const handleUploadPhoto = async (event) => {
@@ -289,7 +398,7 @@ export function AdminHome() {
                 <button onClick={() => setDeleteModal({
 								open: true,
 								photo
-							})} className={cn("absolute top-3 right-3 p-2 rounded-lg", "bg-black/50 backdrop-blur-sm border border-white/10", "text-zinc-400 hover:text-red-400 hover:bg-red-500/20 hover:border-red-500/30", "opacity-0 group-hover:opacity-100 transition-all duration-200")}>
+							})} className={cn("absolute top-3 right-3 p-2 rounded-lg", "bg-black/50 backdrop-blur-sm border border-white/10", "text-zinc-400 hover:text-red-400 hover:bg-red-500/20 hover:border-red-500/30", "opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-200")}>
                   <Trash2 className="size-4" />
                 </button>
 
@@ -401,5 +510,88 @@ export function AdminHome() {
             </div>
           </div>
         </div>}
+
+      {showCropModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setShowCropModal(false)} />
+          <div className="relative w-full max-w-2xl bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden">
+            <div className="h-1 bg-gradient-to-r from-lime-400 via-lime-500 to-lime-400" />
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-heading text-xl font-bold text-white">Crop Image</h3>
+                <button onClick={() => setShowCropModal(false)} className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+                  <X className="size-5" />
+                </button>
+              </div>
+
+              <div className="relative w-full h-96 rounded-xl overflow-hidden border border-zinc-700 mb-6">
+                {uploadData.preview && (
+                  <ReactEasyCrop
+                    image={uploadData.preview}
+                    crop={cropData.crop}
+                    zoom={cropData.zoom}
+                    aspect={16 / 9}
+                    onCropChange={(crop) => setCropData((prev) => ({ ...prev, crop }))}
+                    onCropAreaChange={(croppedAreaPixels) =>
+                      setCropData((prev) => ({ ...prev, croppedAreaPixels }))
+                    }
+                    onZoomChange={(zoom) => setCropData((prev) => ({ ...prev, zoom }))}
+                  />
+                )}
+              </div>
+
+              <div className="flex items-center gap-4 mb-6">
+                <button
+                  onClick={() =>
+                    setCropData((prev) => ({
+                      ...prev,
+                      zoom: Math.max(1, prev.zoom - 0.1)
+                    }))
+                  }
+                  className="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white transition-colors"
+                >
+                  <ZoomOut className="size-5" />
+                </button>
+                <div className="flex-1 h-2 bg-zinc-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-lime-400 to-lime-500 transition-all"
+                    style={{ width: `${(cropData.zoom - 1) * 100}%` }}
+                  />
+                </div>
+                <button
+                  onClick={() =>
+                    setCropData((prev) => ({
+                      ...prev,
+                      zoom: Math.min(3, prev.zoom + 0.1)
+                    }))
+                  }
+                  className="p-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white transition-colors"
+                >
+                  <ZoomIn className="size-5" />
+                </button>
+              </div>
+
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  onClick={() => setShowCropModal(false)}
+                  variant="outline"
+                  className="flex-1 h-12 rounded-xl border-zinc-700 bg-zinc-800 hover:bg-zinc-700"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handleCropComplete}
+                  className={cn("flex-1 h-12 rounded-xl font-semibold", "bg-gradient-to-r from-lime-400 to-lime-500 text-black", "hover:from-lime-300 hover:to-lime-400")}
+                >
+                  <Check className="size-4 mr-2" />
+                  Confirm Crop
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>;
 }

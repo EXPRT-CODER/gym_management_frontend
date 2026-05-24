@@ -6,11 +6,11 @@ import { AdminTopbar } from "./topbar";
 export function AdminLayout() {
 	const [sidebarOpen, setSidebarOpen] = useState(false);
 	return <div className="min-h-screen bg-black">
-      <div className="flex">
+      <div className="flex h-screen overflow-hidden">
         <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-        <div className="flex-1 flex flex-col min-h-screen lg:ml-0">
+        <div className="flex-1 flex flex-col min-h-screen lg:ml-0 overflow-hidden">
           <AdminTopbar onMenuClick={() => setSidebarOpen(true)} />
-          <main className="flex-1 p-4 lg:p-6">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden p-4 lg:p-6">
             <Outlet />
           </main>
         </div>
