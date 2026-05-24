@@ -15,13 +15,17 @@ export function LoginPage() {
 	const navigate = useNavigate();
 	const handleSubmit = async (e) => {
 		e.preventDefault();
+		const formData = new FormData(e.currentTarget);
+		const submittedEmail = formData.get("email") || email;
+		const submittedPassword = formData.get("password") || password;
+
 		setIsLoading(true);
 		setError("");
 		const result = await fetchApi(api.login, {
 			method: "POST",
 			body: JSON.stringify({
-				email,
-				password
+				email: submittedEmail,
+				password: submittedPassword
 			})
 		});
 		if (result.success && result.data) {
@@ -58,12 +62,12 @@ export function LoginPage() {
           {error}
         </div>}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} autoComplete="on" className="space-y-5">
         <div>
           <label className="block text-sm font-medium text-zinc-300 mb-2">
             Email Address
           </label>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required className={cn("w-full h-12 px-4 rounded-xl bg-zinc-900 border border-zinc-800", "text-white placeholder:text-zinc-500", "focus:outline-none focus:border-lime-500/50 focus:ring-2 focus:ring-lime-500/20", "transition-all")} />
+          <input id="email" name="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required className={cn("w-full h-12 px-4 rounded-xl bg-zinc-900 border border-zinc-800", "text-white placeholder:text-zinc-500", "focus:outline-none focus:border-lime-500/50 focus:ring-2 focus:ring-lime-500/20", "transition-all")} />
         </div>
 
         <div>
@@ -76,7 +80,7 @@ export function LoginPage() {
             </Link>
           </div>
           <div className="relative">
-            <input type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required className={cn("w-full h-12 px-4 pr-12 rounded-xl bg-zinc-900 border border-zinc-800", "text-white placeholder:text-zinc-500", "focus:outline-none focus:border-lime-500/50 focus:ring-2 focus:ring-lime-500/20", "transition-all")} />
+            <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required className={cn("w-full h-12 px-4 pr-12 rounded-xl bg-zinc-900 border border-zinc-800", "text-white placeholder:text-zinc-500", "focus:outline-none focus:border-lime-500/50 focus:ring-2 focus:ring-lime-500/20", "transition-all")} />
             <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors">
               {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
             </button>

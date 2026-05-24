@@ -532,7 +532,7 @@ export function AdminHome() {
                     zoom={cropData.zoom}
                     aspect={16 / 9}
                     onCropChange={(crop) => setCropData((prev) => ({ ...prev, crop }))}
-                    onCropAreaChange={(croppedAreaPixels) =>
+                    onCropAreaChange={(_, croppedAreaPixels) =>
                       setCropData((prev) => ({ ...prev, croppedAreaPixels }))
                     }
                     onZoomChange={(zoom) => setCropData((prev) => ({ ...prev, zoom }))}
